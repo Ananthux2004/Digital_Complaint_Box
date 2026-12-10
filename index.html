@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Complaint Box – Online Complaint Management System</title>
+  <!-- Link to external stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- =========================================================
+       HEADER & NAVIGATION BAR
+       ========================================================= -->
+  <header class="navbar">
+    <div class="site-header-top">
+      <div class="container header-top-inner">
+        <a href="#home" class="brand" data-section="home-section">
+          <span class="brand-text">Digital Complaint Box</span>
+          <span class="brand-subtext">Online Complaint Management System</span>
+        </a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Toggle navigation menu"
+          aria-expanded="false">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-strip">
+      <div class="container">
+        <!-- Navigation Links -->
+        <nav class="nav-links" id="navLinks" aria-label="Main Navigation">
+          <button type="button" class="nav-link active" data-section="home-section">Home</button>
+          <button type="button" class="nav-link" data-section="submit-section">Submit Complaint</button>
+          <button type="button" class="nav-link" data-section="view-section">View Complaints</button>
+          <button type="button" class="nav-link" data-section="track-section">Track Status</button>
+          <button type="button" class="nav-link nav-notif-btn" id="navNotificationsBtn"
+            data-section="notifications-section">
+            <span>Notifications</span>
+            <span class="notif-badge hidden" id="notificationBadge">0</span>
+          </button>
+          <button type="button" class="nav-link nav-admin-btn" id="navAdminBtn" data-section="admin-login-section">
+            Admin Login
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT AREA (Each section acts as a page view)
+       ========================================================= -->
+  <main class="main-content">
+    <!-- Toast Notification Banner for Global Feedback -->
+    <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- =======================================================
+         1. HOME SECTION
+         ======================================================= -->
+    <section id="home-section" class="page-section active">
+      <div class="container">
+        <!-- Welcome Section -->
+        <div class="hero-card">
+          <div class="hero-content">
+            <h1>Welcome to Digital Complaint Box</h1>
+            <p class="hero-description">
+              Digital Complaint Box is a simple online grievance portal for college students and staff.
+              You can submit normal or anonymous complaints, receive a unique Complaint ID, and track
+              status updates from the administration.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-navigate="submit-section">
+                Submit Complaint
+              </button>
+              <button type="button" class="btn btn-outline" data-navigate="track-section">
+                Track Complaint
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         2A. SUBMIT COMPLAINT SECTION
+         ======================================================= -->
+    <section id="submit-section" class="page-section">
+      <div class="container narrow-container">
+        <div class="card">
+          <div class="card-header">
+            <h2>Submit a Complaint</h2>
+            <p>Please fill in all required fields below. You will receive a unique Complaint ID upon submission.</p>
+          </div>
+
+          <!-- Form Alert Message Box (Success / Error) -->
+          <div id="submitAlert" class="alert hidden" role="alert"></div>
+
+          <form id="complaintForm" novalidate>
+            <!-- Submission Mode Selector: Normal vs Anonymous -->
+            <div class="form-group">
+              <label>Submission Type <span class="required">*</span></label>
+              <div class="submission-type-grid" role="radiogroup" aria-label="Submission Type">
+                <label class="type-option active" id="normalOptionCard">
+                  <input type="radio" name="submissionType" value="Normal" checked />
+                  <div class="type-option-content">
+                    <strong>Normal Complaint</strong>
+                    <span>Include your name and email address</span>
+                  </div>
+                </label>
+                <label class="type-option" id="anonymousOptionCard">
+                  <input type="radio" name="submissionType" value="Anonymous" />
+                  <div class="type-option-content">
+                    <strong>Anonymous Complaint</strong>
+                    <span>Do not collect name, email, or identity</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Anonymous Mode Notice -->
+            <div id="anonymousNotice" class="info-banner hidden">
+              <strong>Anonymous Mode Enabled:</strong> Your name, email address, and personal details will not be
+              collected or stored. Please save your generated Complaint ID to track updates.
+            </div>
+
+            <!-- Personal Details (Hidden in Anonymous Mode) -->
+            <div class="form-row" id="normalUserFields">
+              <div class="form-group">
+                <label for="fullName">Full Name <span class="required">*</span></label>
+                <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required />
+                <small class="field-error" id="fullNameError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="emailAddress">Email Address <span class="required">*</span></label>
+                <input type="email" id="emailAddress" name="emailAddress" placeholder="e.g., student@college.edu"
+                  required />
+                <small class="field-error" id="emailError"></small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="complaintCategory">Complaint Category <span class="required">*</span></label>
+                <select id="complaintCategory" name="complaintCategory" required>
+                  <option value="">-- Select Category --</option>
+                  <option value="Infrastructure">Infrastructure</option>
+                  <option value="Classroom">Classroom</option>
+                  <option value="Laboratory">Laboratory</option>
+                  <option value="Hostel">Hostel</option>
+                  <option value="Library">Library</option>
+                  <option value="Canteen">Canteen</option>
+                  <option value="Faculty">Faculty</option>
+                  <option value="Other">Other</option>
+                </select>
+                <small class="field-error" id="categoryError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="complaintSubject">Complaint Subject <span class="required">*</span></label>
+                <input type="text" id="complaintSubject" name="complaintSubject"
+                  placeholder="Brief title of your complaint" required />
+                <small class="field-error" id="subjectError"></small>
+              </div>
+            </div>
+
+            <!-- Dynamic Faculty Details (Shown only when Category is Faculty) -->
+            <div id="facultyFields" class="faculty-fields hidden">
+              <div class="faculty-fields-header">
+                <strong>Faculty Details</strong>
+                <span>Identifies the concerned faculty member (not the complainant).</span>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="facultyName">Faculty Name <span class="required">*</span></label>
+                  <input type="text" id="facultyName" name="facultyName" placeholder="Enter faculty member's name" />
+                  <small class="field-error" id="facultyNameError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="facultyDepartment">Department <span class="required">*</span></label>
+                  <input type="text" id="facultyDepartment" name="facultyDepartment"
+                    placeholder="e.g., Computer Engineering" />
+                  <small class="field-error" id="facultyDepartmentError"></small>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="complaintDescription">Complaint Description <span class="required">*</span></label>
+              <textarea id="complaintDescription" name="complaintDescription" rows="5"
+                placeholder="Describe the issue clearly with location or relevant details..." required></textarea>
+              <small class="field-error" id="descriptionError"></small>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Submit Complaint</button>
+              <button type="reset" class="btn btn-secondary" id="resetFormBtn">Clear Form</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         2B. VIEW SUBMITTED COMPLAINTS SECTION
+         ======================================================= -->
+    <section id="view-section" class="page-section">
+      <div class="container">
+        <div class="card">
+          <div class="card-header row-header">
+            <div>
+              <h2>Submitted Complaints</h2>
+              <p>Review complaints submitted in this browser and check their current status.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-navigate="submit-section">
+              + New Complaint
+            </button>
+          </div>
+
+          <!-- User Complaints List Container -->
+          <div id="userComplaintsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         2C. TRACK COMPLAINT STATUS SECTION
+         ======================================================= -->
+    <section id="track-section" class="page-section">
+      <div class="container narrow-container">
+        <div class="card">
+          <div class="card-header">
+            <h2>Track Complaint Status</h2>
+            <p>Enter your unique Complaint ID (for example: <strong>DCB-2026-1001</strong>) to check live status.</p>
+          </div>
+
+          <form id="trackForm" class="track-form" novalidate>
+            <div class="track-input-group">
+              <input type="text" id="trackComplaintId" placeholder="Enter Complaint ID (e.g., DCB-2026-1001)"
+                aria-label="Complaint ID" required />
+              <button type="submit" class="btn btn-primary">Track Status</button>
+            </div>
+          </form>
+
+          <!-- Track Alert & Results Container -->
+          <div id="trackAlert" class="alert hidden" role="alert"></div>
+          <div id="trackResult" class="track-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         2D. WEBSITE NOTIFICATIONS SECTION
+         ======================================================= -->
+    <section id="notifications-section" class="page-section">
+      <div class="container">
+        <div class="card">
+          <div class="card-header row-header">
+            <div>
+              <h2>Notifications</h2>
+              <p>Stay informed on status updates, admin explanations, and resolution notices.</p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-outline btn-sm" id="markAllReadBtn">
+                Mark All as Read
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearNotificationsBtn">
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <!-- Notifications List Container -->
+          <div id="notificationsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         3A. ADMIN LOGIN SECTION
+         ======================================================= -->
+    <section id="admin-login-section" class="page-section">
+      <div class="container auth-container">
+        <div class="card">
+            <div class="card-header">
+              <h2>Admin Login</h2>
+              <p>Sign in to access the Complaint Management Dashboard.</p>
+            </div>
+
+            <div id="adminLoginAlert" class="alert hidden" role="alert"></div>
+
+            <form id="adminLoginForm" novalidate>
+              <div class="form-group">
+                <label for="adminUsername">Username <span class="required">*</span></label>
+                <input type="text" id="adminUsername" placeholder="Enter admin username" autocomplete="username"
+                  required />
+              </div>
+
+              <div class="form-group">
+                <label for="adminPassword">Password <span class="required">*</span></label>
+                <input type="password" id="adminPassword" placeholder="Enter admin password"
+                  autocomplete="current-password" required />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Login to Dashboard</button>
+            </form>
+
+            <div class="demo-credentials">
+              <strong>Demo Admin Credentials:</strong>
+              <span>Username: <code>admin</code></span> |
+              <span>Password: <code>admin123</code></span>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         3B. ADMIN DASHBOARD SECTION
+         ======================================================= -->
+    <section id="admin-dashboard-section" class="page-section">
+      <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p>Monitor, filter, update, and resolve submitted complaints.</p>
+          </div>
+          <button type="button" class="btn btn-danger-outline" id="adminLogoutBtn">Logout</button>
+        </div>
+
+        <!-- Summary Statistics Cards -->
+        <div class="stats-grid">
+          <div class="stat-card stat-total">
+            <span class="stat-label">Total Complaints</span>
+            <strong class="stat-value" id="statTotal">0</strong>
+          </div>
+          <div class="stat-card stat-pending">
+            <span class="stat-label">Pending Complaints</span>
+            <strong class="stat-value" id="statPending">0</strong>
+          </div>
+          <div class="stat-card stat-progress">
+            <span class="stat-label">In Progress Complaints</span>
+            <strong class="stat-value" id="statProgress">0</strong>
+          </div>
+          <div class="stat-card stat-resolved">
+            <span class="stat-label">Resolved Complaints</span>
+            <strong class="stat-value" id="statResolved">0</strong>
+          </div>
+        </div>
+
+        <!-- Manage Complaints Panel -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Manage Complaints</h3>
+            <p>Search by Complaint ID, student name, or faculty name; filter by category or status; and update status
+              with evidence.</p>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="filters-bar">
+            <div class="filter-item search-box">
+              <label for="adminSearchInput">Search</label>
+              <input type="text" id="adminSearchInput"
+                placeholder="Search by Complaint ID, Student Name, or Faculty Name..." />
+            </div>
+
+            <div class="filter-item">
+              <label for="adminCategoryFilter">Category</label>
+              <select id="adminCategoryFilter">
+                <option value="All">All Categories</option>
+                <option value="Infrastructure">Infrastructure</option>
+                <option value="Classroom">Classroom</option>
+                <option value="Laboratory">Laboratory</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Library">Library</option>
+                <option value="Canteen">Canteen</option>
+                <option value="Faculty">Faculty</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="filter-item">
+              <label for="adminStatusFilter">Status</label>
+              <select id="adminStatusFilter">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+
+            <div class="filter-item filter-reset">
+              <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+          </div>
+
+          <!-- Admin Complaints Table / Empty State Container -->
+          <div id="adminComplaintsContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       COMPLAINT DETAILS MODAL (Used by both User & Admin)
+       ========================================================= -->
+  <div id="detailsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Complaint Details</h3>
+        <button type="button" class="modal-close" id="closeDetailsModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="detailsModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="closeDetailsFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ADMIN STATUS UPDATE & EVIDENCE UPLOAD MODAL
+       ========================================================= -->
+  <div id="statusUpdateModal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+    aria-labelledby="statusModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="statusModalTitle">Update Complaint Status</h3>
+        <button type="button" class="modal-close" id="closeStatusModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="statusUpdateForm" novalidate>
+        <div class="modal-body">
+          <div id="statusTransitionSummary" class="status-transition-summary"></div>
+          <div id="statusModalAlert" class="alert hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label for="statusCommentInput" id="statusCommentLabel">
+              Admin Explanation <span class="required">*</span>
+            </label>
+            <textarea id="statusCommentInput" rows="3" placeholder="Explain the action taken or resolution details..."
+              required></textarea>
+            <small class="field-error" id="statusCommentError"></small>
+          </div>
+
+          <div class="form-group" id="evidenceUploadGroup">
+            <label for="evidenceImageInput" id="evidenceImageLabel">
+              Upload Evidence Image <span class="required" id="evidenceRequiredStar">*</span>
+            </label>
+            <input type="file" id="evidenceImageInput" accept="image/jpeg,image/png,image/webp,image/gif" />
+            <small class="field-hint">
+              Accepted formats: JPG, PNG, WebP, GIF (max 5 MB). Images are automatically compressed for browser storage.
+            </small>
+            <small class="field-error" id="evidenceImageError"></small>
+
+            <div id="evidencePreviewBox" class="evidence-preview-box hidden">
+              <img id="evidencePreviewImg" src="" alt="Selected evidence preview" />
+              <div class="evidence-preview-meta">
+                <span id="evidenceFileMeta"></span>
+                <button type="button" class="btn btn-sm btn-danger-outline" id="removeEvidenceBtn">
+                  Remove Image
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelStatusUpdateBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmStatusUpdateBtn">Save Status Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       IMAGE PREVIEW LIGHTBOX MODAL
+       ========================================================= -->
+  <div id="imagePreviewModal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+    aria-labelledby="imagePreviewTitle">
+    <div class="modal-card modal-image-card">
+      <div class="modal-header">
+        <h3 id="imagePreviewTitle">Evidence Preview</h3>
+        <button type="button" class="modal-close" id="closeImagePreviewBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body centered">
+        <img id="lightboxImage" class="lightbox-image" src="" alt="Evidence preview" />
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DELETE CONFIRMATION MODAL (Used by Admin)
+       ========================================================= -->
+  <div id="deleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Confirm Deletion</h3>
+        <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalText">Are you sure you want to delete this complaint? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Complaint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>
+        <strong>Digital Complaint Box</strong> – Online Complaint Management System
+      </div>
+      
+    </div>
+  </footer>
+
+  <!-- Modular JavaScript files (loaded in dependency order) -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/submitComplaint.js"></script>
+  <script src="js/viewComplaints.js"></script>
+  <script src="js/trackComplaint.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/adminStatus.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
